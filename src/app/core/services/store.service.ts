@@ -1,14 +1,14 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Observable, catchError, delay, finalize, of, tap } from 'rxjs';
+import { Observable, finalize, of, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { APP_MESSAGES } from '../constants/app-messages.constants';
 import {
   CompanyStore,
   StorePageResponse,
   StoreSummary,
   TaxType,
   RestModelStoreResponseDTO,
-  RestModelStoreBasicResponseDTO,
   RestModelStoreRequestDTO,
   RestModelUpdateStoreRequestDTO,
   RestModelStatusRequest,
@@ -70,18 +70,33 @@ export class StoreService {
     size: number = 10,
     sort?: string[]
   ): Observable<RestModelPaginatedStoreResponseDTO> {
+    const ownerId = this.tokenService.userId();
+    if (!ownerId) {
+      return of({
+        content: [],
+        totalElements: 0,
+        totalPages: 0,
+        size,
+        number: page,
+        first: true,
+        last: true
+      });
+    }
+
     const { basePath, getAllStores } = environment.services.esStore;
     const cleanBasePath = basePath.endsWith('/') ? basePath.slice(0, -1) : basePath;
     const url = `${cleanBasePath}${getAllStores || ''}`;
 
-    const ownerId = this.tokenService.userId() || 'ae250ea2-29df-4166-ab3f-62722667f135';
-    const correlationId = this.generateUuid();
-
-    const headers = new HttpHeaders({
+    let headers = new HttpHeaders({
       'Owner-Id': ownerId,
       'Consumer-Id': 'selling-system-web',
-      'Correlation-Id': correlationId
+      'Correlation-Id': this.generateUuid()
     });
+
+    const token = this.tokenService.getToken();
+    if (token) {
+      headers = headers.set('Authorization', `Bearer ${token}`);
+    }
 
     let params = new HttpParams()
       .set('page', page.toString())
@@ -93,12 +108,9 @@ export class StoreService {
       });
     }
 
-    this.loaderService.show('Cargando sucursales disponibles...');
+    this.loaderService.show(APP_MESSAGES.store.LOADING_LIST);
 
     return this.http.get<RestModelPaginatedStoreResponseDTO>(url, { headers, params }).pipe(
-      catchError(() => {
-        return this.createSimulatedStorePage(page, size, ownerId);
-      }),
       finalize(() => {
         this.loaderService.hide();
       })
@@ -232,14 +244,12 @@ export class StoreService {
     const cleanPath = resolvedPath.startsWith('/') ? resolvedPath : `/${resolvedPath}`;
     const url = `${cleanBasePath}${cleanPath}`;
 
-    const correlationId = this.generateUuid();
-
     const headers = new HttpHeaders({
-      'Correlation-Id': correlationId,
+      'Correlation-Id': this.generateUuid(),
       'Consumer-Id': 'selling-system-web'
     });
 
-    this.loaderService.show('Consultando datos de la empresa...');
+    this.loaderService.show(APP_MESSAGES.store.LOADING_BY_TAX);
 
     return this.http.get<CompanyStore>(url, { headers }).pipe(
       tap((store) => {
@@ -309,9 +319,8 @@ export class StoreService {
   }
 
   private createDefaultHeaders(): HttpHeaders {
-    const correlationId = this.generateUuid();
     let headers = new HttpHeaders({
-      'Correlation-Id': correlationId,
+      'Correlation-Id': this.generateUuid(),
       'Consumer-Id': 'selling-system-web',
       'Content-Type': 'application/json'
     });
@@ -333,71 +342,5 @@ export class StoreService {
       const v = c === 'x' ? r : (r & 0x3) | 0x8;
       return v.toString(16);
     });
-  }
-
-  /**
-   * Genera datos simulados respetando la estructura exacta del backend.
-   */
-  private createSimulatedStorePage(
-    page: number,
-    size: number,
-    ownerId: string
-  ): Observable<StorePageResponse> {
-    const demoStores: StoreSummary[] = [
-      {
-        id: '3fa85f64-5717-4562-b3fc-2c963f66afa1',
-        ownerId: ownerId,
-        taxType: 'NIT',
-        taxId: '900.123.456-1',
-        legalName: 'Comercializadora Nortic Central S.A.S.',
-        name: 'Sucursal Principal Centro B2B',
-        description: 'Sede matriz y centro de operaciones logísticas',
-        slogan: 'Líderes en distribución comercial',
-        logoUrl: 'https://images.unsplash.com/photo-1578575437130-527eed3abbec?w=128&q=80',
-        address: 'Calle 50 # 45-20, Centro Empresarial',
-        country: 'Colombia',
-        stateProvince: 'Antioquia',
-        city: 'Medellín',
-        phoneNumber: '+57 604 444 5566',
-        contactEmail: 'central@nortic.com.co',
-        currencyCode: 'COP',
-        isActive: true,
-        createdAt: '2026-01-10T10:00:00Z',
-        updatedAt: '2026-02-15T16:20:00Z'
-      },
-      {
-        id: '3fa85f64-5717-4562-b3fc-2c963f66afa2',
-        ownerId: ownerId,
-        taxType: 'NIT',
-        taxId: '900.123.456-2',
-        legalName: 'Nortic Retail Mall Plaza S.A.S.',
-        name: 'Punto de Venta Norte Mall',
-        description: 'Tienda directa a retail y atención de clientes corporativos',
-        slogan: 'Calidad y atención inmediata',
-        logoUrl: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=128&q=80',
-        address: 'Cra 43A # 1-50, Local 204',
-        country: 'Colombia',
-        stateProvince: 'Antioquia',
-        city: 'Medellín',
-        phoneNumber: '+57 604 321 9988',
-        contactEmail: 'mallplaza@nortic.com.co',
-        currencyCode: 'COP',
-        isActive: true,
-        createdAt: '2026-01-20T11:30:00Z',
-        updatedAt: '2026-02-18T09:15:00Z'
-      }
-    ];
-
-    const response: StorePageResponse = {
-      content: demoStores,
-      totalElements: demoStores.length,
-      totalPages: 1,
-      size: size,
-      number: page,
-      first: page === 0,
-      last: true
-    };
-
-    return of(response).pipe(delay(350));
   }
 }

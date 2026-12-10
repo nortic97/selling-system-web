@@ -1,8 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { APP_MESSAGES } from '../../../../core/constants/app-messages.constants';
 import { AuthService } from '../../../../core/services/auth.service';
 import { StoreService } from '../../../../core/services/store.service';
+import { MessageService } from '../../../../core/services/message.service';
+import { extractApiErrorMessage } from '../../../../core/utils/api-error.util';
 import { TaxTypeEnum, TaxType } from '../../../../core/models/company-store.model';
 
 @Component({
@@ -16,6 +19,7 @@ export class EmployeeLogin {
   readonly authService = inject(AuthService);
   readonly storeService = inject(StoreService);
   private readonly router = inject(Router);
+  private readonly messageService = inject(MessageService);
 
   // Opciones de tipo de identificación tributaria (NIT, RFC, NIF, CUIT, SSN, RUT)
   readonly taxTypeOptions = Object.values(TaxTypeEnum);
@@ -140,15 +144,9 @@ export class EmployeeLogin {
       },
       error: (err: unknown) => {
         this.isVerifyingCompany.set(false);
-        const backendMessage =
-          err && typeof err === 'object' && 'error' in err
-            ? (err as { error?: { message?: string } }).error?.message
-            : undefined;
-
-        this.errorMessage.set(
-          backendMessage ??
-            'No se encontró la empresa registrada con el tipo y número de identificación suministrados.',
-        );
+        const message = extractApiErrorMessage(err, APP_MESSAGES.auth.COMPANY_NOT_FOUND);
+        this.errorMessage.set(message);
+        this.messageService.error(message);
       },
     });
   }
@@ -184,18 +182,14 @@ export class EmployeeLogin {
     this.authService.loginEmployee({ ...credentials, companyNit }).subscribe({
       next: () => {
         this.isLoading.set(false);
+        this.messageService.success(APP_MESSAGES.auth.LOGIN_SUCCESS);
         this.router.navigate(['/employee/dashboard']);
       },
       error: (err: unknown) => {
         this.isLoading.set(false);
-        const backendMessage =
-          err && typeof err === 'object' && 'error' in err
-            ? (err as { error?: { message?: string } }).error?.message
-            : undefined;
-
-        this.errorMessage.set(
-          backendMessage ?? 'Credenciales de empleado o PIN incorrectos. Verifique sus datos.',
-        );
+        const message = extractApiErrorMessage(err, APP_MESSAGES.auth.EMPLOYEE_LOGIN_ERROR);
+        this.errorMessage.set(message);
+        this.messageService.error(message);
       },
     });
   }

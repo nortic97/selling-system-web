@@ -1,11 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { APP_MESSAGES } from '../../../../core/constants/app-messages.constants';
 import { AuthService } from '../../../../core/services/auth.service';
+import { MessageService } from '../../../../core/services/message.service';
+import { extractApiErrorMessage } from '../../../../core/utils/api-error.util';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })
@@ -13,6 +16,7 @@ export class Login {
   private readonly fb = inject(NonNullableFormBuilder);
   readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly messageService = inject(MessageService);
 
   // Señales reactivas para estados de carga y visibilidad
   readonly isLoading = signal(false);
@@ -57,18 +61,14 @@ export class Login {
     this.authService.login({ username: username, password, rememberMe }).subscribe({
       next: () => {
         this.isLoading.set(false);
+        this.messageService.success(APP_MESSAGES.auth.LOGIN_SUCCESS);
         this.router.navigate(['/owner']);
       },
       error: (err: unknown) => {
         this.isLoading.set(false);
-        const backendMessage =
-          err && typeof err === 'object' && 'error' in err
-            ? (err as { error?: { message?: string } }).error?.message
-            : undefined;
-
-        this.errorMessage.set(
-          backendMessage ?? 'Credenciales inválidas. Por favor verifique sus datos.'
-        );
+        const message = extractApiErrorMessage(err, APP_MESSAGES.auth.LOGIN_ERROR);
+        this.errorMessage.set(message);
+        this.messageService.error(message);
       }
     });
   }

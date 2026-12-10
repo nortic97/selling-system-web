@@ -1,6 +1,8 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { APP_MESSAGES } from '../../../../core/constants/app-messages.constants';
 import { StoreService } from '../../../../core/services/store.service';
 import { StorePageResponse, StoreSummary } from '../../../../core/models/company-store.model';
+import { extractApiErrorMessage } from '../../../../core/utils/api-error.util';
 
 @Component({
   selector: 'app-store-selection-modal',
@@ -19,6 +21,8 @@ export class StoreSelectionModal {
   readonly closeModal = output<void>();
 
   private readonly storeService = inject(StoreService);
+
+  readonly messages = APP_MESSAGES;
 
   readonly isLoading = signal(false);
   readonly page = signal(0);
@@ -43,6 +47,15 @@ export class StoreSelectionModal {
     });
   });
 
+  readonly emptyListMessage = computed(() => {
+    const hasSearch = this.searchQuery().trim().length > 0;
+    const totalCount = this.storePage()?.content?.length ?? 0;
+    if (totalCount === 0) {
+      return this.messages.store.NOT_CREATED;
+    }
+    return hasSearch ? this.messages.store.NO_RESULTS : this.messages.store.NOT_CREATED;
+  });
+
   readonly selectedStoreId = computed(() => {
     return this.storeService.currentStore()?.id ?? null;
   });
@@ -64,11 +77,10 @@ export class StoreSelectionModal {
         },
         error: (err: unknown) => {
           this.isLoading.set(false);
-          const msg =
-            err && typeof err === 'object' && 'error' in err
-              ? (err as { error?: { message?: string } }).error?.message
-              : undefined;
-          this.errorMessage.set(msg ?? 'No fue posible consultar las sucursales del propietario.');
+          this.storePage.set(null);
+          this.errorMessage.set(
+            extractApiErrorMessage(err, this.messages.store.LOAD_ERROR)
+          );
         }
       });
   }

@@ -1,8 +1,9 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { APP_MESSAGES } from '../../../../core/constants/app-messages.constants';
 import { MenuService } from '../../../../core/services/menu.service';
 import { TokenService } from '../../../../core/services/token.service';
-import { MenuGroup, MenuItem } from '../../../../core/models/menu-item.model';
+import { MenuGroup } from '../../../../core/models/menu-item.model';
 
 @Component({
   selector: 'app-sidebar',
@@ -22,19 +23,22 @@ export class Sidebar {
   private readonly menuService = inject(MenuService);
   private readonly tokenService = inject(TokenService);
 
+  readonly emptyMenuMessage = APP_MESSAGES.menu.EMPTY_SIDEBAR;
+
   readonly menuGroups = computed<MenuGroup[]>(() => {
     const isEmployee = this.variant() === 'employee';
     const groups = isEmployee ? this.menuService.employeeMenu() : this.menuService.ownerMenu();
 
     // Filtra items según permisos si el usuario ya tiene token decodificado
-    return groups.map((group) => ({
-      ...group,
-      items: group.items.filter((item) => {
-        if (!item.requiredPermission) return true;
-        // Permite todo en desarrollo si no hay permisos estrictos
-        return this.tokenService.hasPermission(item.requiredPermission);
-      })
-    })).filter((group) => group.items.length > 0);
+    return groups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) => {
+          if (!item.requiredPermission) return true;
+          return this.tokenService.hasPermission(item.requiredPermission);
+        })
+      }))
+      .filter((group) => group.items.length > 0);
   });
 
   onLinkClick(): void {

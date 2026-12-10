@@ -81,7 +81,7 @@
           </div>
         } @else if (filteredStores().length === 0) {
           <div class="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
-            No se encontraron sucursales registradas con ese criterio.
+            {{ emptyListMessage() }}
           </div>
         } @else {
           @for (store of filteredStores(); track store.id) {

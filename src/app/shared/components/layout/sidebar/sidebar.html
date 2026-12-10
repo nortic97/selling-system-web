@@ -127,6 +127,15 @@
           }
         </nav>
       </div>
+    } @empty {
+      <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-center dark:border-slate-800 dark:bg-slate-800/40">
+        <svg class="mx-auto h-6 w-6 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h10" />
+        </svg>
+        <p class="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+          {{ emptyMenuMessage }}
+        </p>
+      </div>
     }
   </div>
 

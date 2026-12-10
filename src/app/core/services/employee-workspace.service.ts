@@ -1,16 +1,13 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Observable, catchError, delay, of, tap } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   RestModelEmployeeWorkspaceResponseDTO,
   RestModelCreateEmployeeWorkspaceRequestDTO,
   RestModelUpdateEmployeeWorkspaceRequestDTO,
   RestModelPaginatedEmployeeWorkspaceResponseDTO,
-  EmployeeWorkspaceResponseDTO,
-  CreateEmployeeWorkspaceRequestDTO,
-  UpdateEmployeeWorkspaceRequestDTO,
-  PaginatedEmployeeWorkspaceResponseDTO
+  EmployeeWorkspaceResponseDTO
 } from '../models/employee-workspace.model';
 import { TokenService } from './token.service';
 
@@ -45,7 +42,7 @@ export class EmployeeWorkspaceService {
    */
   getWorkspacesByEmployee(
     employeeId: string,
-    page: number = 0,
+    page: number = 1,
     size: number = 5,
     sort?: string[]
   ): Observable<RestModelPaginatedEmployeeWorkspaceResponseDTO> {
@@ -70,10 +67,6 @@ export class EmployeeWorkspaceService {
           this._currentWorkspaces.set(res.content || []);
           const defaultWs = res.content?.find((w) => w.isDefault) ?? res.content?.[0] ?? null;
           this._activeWorkspace.set(defaultWs);
-        }),
-        // Fallback simulado cuando el backend aún no está disponible
-        catchError(() => {
-          return this.createSimulatedWorkspaces(employeeId, page, size);
         })
       );
   }
@@ -143,7 +136,7 @@ export class EmployeeWorkspaceService {
    */
   getWorkspacesByStore(
     storeId: string,
-    page: number = 0,
+    page: number = 1,
     size: number = 5,
     sort?: string[]
   ): Observable<RestModelPaginatedEmployeeWorkspaceResponseDTO> {
@@ -168,6 +161,11 @@ export class EmployeeWorkspaceService {
     this._activeWorkspace.set(workspace);
   }
 
+  clearWorkspaces(): void {
+    this._currentWorkspaces.set([]);
+    this._activeWorkspace.set(null);
+  }
+
   private createHeaders(): HttpHeaders {
     const correlationId =
       typeof crypto !== 'undefined' && crypto.randomUUID
@@ -186,56 +184,6 @@ export class EmployeeWorkspaceService {
     }
 
     return headers;
-  }
-
-  private createSimulatedWorkspaces(
-    employeeId: string,
-    page: number,
-    size: number
-  ): Observable<RestModelPaginatedEmployeeWorkspaceResponseDTO> {
-    const mockWorkspaces: RestModelEmployeeWorkspaceResponseDTO[] = [
-      {
-        id: '9c58b456-42d1-4be3-a8df-6bf9618c7d01',
-        storeId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
-        employeeId: employeeId,
-        branchId: 'b75f9211-1c3a-4be3-9d22-55af1982b101',
-        roleId: 'c82301ef-52b3-4679-b143-6df182103a01',
-        isDefault: true,
-        lastAccessAt: new Date().toISOString(),
-        isActive: true,
-        createdAt: '2026-01-15T08:00:00Z',
-        updatedAt: '2026-02-10T14:30:00Z',
-        deletedAt: null
-      },
-      {
-        id: '9c58b456-42d1-4be3-a8df-6bf9618c7d02',
-        storeId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
-        employeeId: employeeId,
-        branchId: 'b75f9211-1c3a-4be3-9d22-55af1982b102',
-        roleId: 'c82301ef-52b3-4679-b143-6df182103a02',
-        isDefault: false,
-        lastAccessAt: '2026-02-20T10:15:00Z',
-        isActive: true,
-        createdAt: '2026-01-20T08:00:00Z',
-        updatedAt: '2026-02-15T11:20:00Z',
-        deletedAt: null
-      }
-    ];
-
-    const response: RestModelPaginatedEmployeeWorkspaceResponseDTO = {
-      content: mockWorkspaces,
-      totalElements: mockWorkspaces.length,
-      totalPages: 1,
-      size: size,
-      number: page,
-      first: page === 0,
-      last: true
-    };
-
-    this._currentWorkspaces.set(mockWorkspaces);
-    this._activeWorkspace.set(mockWorkspaces[0]);
-
-    return of(response).pipe(delay(250));
   }
 
   private generateUuid(): string {

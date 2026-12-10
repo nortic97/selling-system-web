@@ -1,9 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, tap, delay, of, catchError } from 'rxjs';
+import { Observable, finalize, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { APP_MESSAGES } from '../constants/app-messages.constants';
 import {
-  AuthResponse,
   AuthUser,
   CompanyInfo,
   EmployeeLoginCredentials,
@@ -12,12 +12,12 @@ import {
   RestModelEmployeeLoginRequestDTO,
   RestModelTokenExchangeRequestDTO,
   RestModelLoginResponseDTO,
-  LoginRequestDTO,
-  EmployeeLoginRequestDTO,
-  LoginResponseDTO,
-  TokenExchangeRequestDTO
+  RestModelRegisterUserRequestDTO,
+  RestModelUserResponseDTO,
+  LoginResponseDTO
 } from '../models/auth.model';
 import { CompanyStore, StoreSummary } from '../models/company-store.model';
+import { LoaderService } from './loader.service';
 import { TokenService } from './token.service';
 import { MenuService } from './menu.service';
 
@@ -28,14 +28,15 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   readonly tokenService = inject(TokenService);
   private readonly menuService = inject(MenuService);
+  private readonly loaderService = inject(LoaderService);
 
   // Signal state para usuario autenticado
   private readonly _currentUser = signal<AuthUser | null>(this.getInitialUser());
   readonly currentUser = this._currentUser.asReadonly();
 
-  // Estado de autenticación derivado del TokenService y currentUser
+  // Estado de autenticación derivado del TokenService
   readonly isAuthenticated = computed(() => {
-    return this.tokenService.isAuthenticated() || this._currentUser() !== null;
+    return this.tokenService.isAuthenticated();
   });
 
   // Permisos disponibles
@@ -62,29 +63,49 @@ export class AuthService {
   }
 
   /**
-   * Endpoint oficial para inicio de sesión de usuario normal / propietario.
-   * Conecta con la URL configurada en environment (msAuth) y envía Correlation-Id y Consumer-Id.
+   * Registra un nuevo usuario en el sistema (POST /api/v1/ms/auth/register).
+   * No requiere token previo y retorna el usuario creado (UserResponseDTO).
    */
-  authenticateUser(request: RestModelLoginRequestDTO): Observable<RestModelLoginResponseDTO> {
-    const { basePath, loginUser } = environment.services.msAuth;
-    const url = `${basePath}${loginUser}`;
-
-    const correlationId = this.generateUuid();
+  registerUser(request: RestModelRegisterUserRequestDTO): Observable<RestModelUserResponseDTO> {
+    const { basePath, registerUser } = environment.services.msAuth;
+    const url = `${basePath}${registerUser || '/register'}`;
 
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      'Correlation-Id': correlationId,
+      'Correlation-Id': this.generateUuid(),
+      'Consumer-Id': 'selling-system-web'
+    });
+
+    this.loaderService.show(APP_MESSAGES.auth.REGISTER_LOADING);
+
+    return this.http.post<RestModelUserResponseDTO>(url, request, { headers }).pipe(
+      finalize(() => {
+        this.loaderService.hide();
+      })
+    );
+  }
+
+  /**
+   * Endpoint oficial para inicio de sesión de usuario normal / propietario.
+   * Conecta con la URL configurada en environment (msAuth) y envía Correlation-Id y Consumer-Id.
+   */
+  authenticateUser(
+    request: RestModelLoginRequestDTO,
+    rememberMe: boolean = false
+  ): Observable<RestModelLoginResponseDTO> {
+    const { basePath, loginUser } = environment.services.msAuth;
+    const url = `${basePath}${loginUser}`;
+
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Correlation-Id': this.generateUuid(),
       'Consumer-Id': 'selling-system-web'
     });
 
     return this.http.post<RestModelLoginResponseDTO>(url, request, { headers }).pipe(
       tap((res) => {
-        this.tokenService.saveSession(res);
+        this.tokenService.saveSession(res, rememberMe);
         this.syncUserFromToken(request.username, 'owner');
-      }),
-      // Fallback para desarrollo cuando el backend aún no está levantado
-      catchError(() => {
-        return this.createSimulatedAuthResponse(request.username, 'owner');
       })
     );
   }
@@ -93,27 +114,22 @@ export class AuthService {
    * Endpoint oficial para inicio de sesión de empleado / cajero con storeId UUID.
    */
   authenticateEmployee(
-    request: RestModelEmployeeLoginRequestDTO
+    request: RestModelEmployeeLoginRequestDTO,
+    rememberMe: boolean = false
   ): Observable<RestModelLoginResponseDTO> {
     const { basePath, loginEmployee } = environment.services.msAuth;
     const url = `${basePath}${loginEmployee}`;
 
-    const correlationId = this.generateUuid();
-
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      'Correlation-Id': correlationId,
+      'Correlation-Id': this.generateUuid(),
       'Consumer-Id': 'selling-system-web'
     });
 
     return this.http.post<RestModelLoginResponseDTO>(url, request, { headers }).pipe(
       tap((res) => {
-        this.tokenService.saveSession(res);
+        this.tokenService.saveSession(res, rememberMe);
         this.syncUserFromToken(request.username, 'staff', request.storeId);
-      }),
-      // Fallback para desarrollo cuando el backend aún no está levantado
-      catchError(() => {
-        return this.createSimulatedAuthResponse(request.username, 'staff', request.storeId);
       })
     );
   }
@@ -127,11 +143,9 @@ export class AuthService {
     const url = `${basePath}${tokenExchange}`;
     const token = this.tokenService.getToken() ?? '';
 
-    const correlationId = this.generateUuid();
-
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
-      'Correlation-Id': correlationId,
+      'Correlation-Id': this.generateUuid(),
       'Consumer-Id': 'selling-system-web',
       Authorization: `Bearer ${token}`
     });
@@ -158,12 +172,12 @@ export class AuthService {
       accessType: 'SYSTEM'
     };
 
-    return this.authenticateUser(request).pipe(
+    return this.authenticateUser(request, credentials.rememberMe ?? false).pipe(
       tap(() => {
         this._currentUser.set({
-          id: this.tokenService.userId() ?? 'usr-owner-101',
+          id: this.tokenService.userId() ?? '',
           username: credentials.username,
-          name: credentials.username === 'admin' ? 'Administrador B2B' : credentials.username,
+          name: credentials.username,
           role: 'owner',
           companyNit: credentials.companyNit ?? this._selectedCompany()?.nit
         });
@@ -179,8 +193,7 @@ export class AuthService {
     const storedStore = this.getStoredStore();
     const candidateStoreId = credentials.companyNit;
 
-    // Si companyNit es un UUID válido se usa directamente, de lo contrario se obtiene de la tienda persistida
-    let storeId = '3fa85f64-5717-4562-b3fc-2c963f66afa6';
+    let storeId = '';
     if (candidateStoreId && this.isValidUuid(candidateStoreId)) {
       storeId = candidateStoreId;
     } else if (storedStore?.id && this.isValidUuid(storedStore.id)) {
@@ -194,14 +207,14 @@ export class AuthService {
       accessType: 'POS'
     };
 
-    return this.authenticateEmployee(request).pipe(
+    return this.authenticateEmployee(request, credentials.rememberMe ?? false).pipe(
       tap(() => {
         this._currentUser.set({
-          id: this.tokenService.userId() ?? `caj-${credentials.cashierCode}`,
-          username: `${credentials.cashierCode.toLowerCase()}@pos.local`,
-          name: `Colaborador ${credentials.cashierCode}`,
+          id: this.tokenService.userId() ?? '',
+          username: credentials.cashierCode,
+          name: credentials.cashierCode,
           role: 'staff',
-          companyNit: storeId
+          companyNit: storeId || undefined
         });
       })
     );
@@ -225,27 +238,6 @@ export class AuthService {
   }
 
   /**
-   * Simula una respuesta exitosa con la estructura exacta del JWT y cookie con exp.
-   */
-  private createSimulatedAuthResponse(
-    username: string,
-    role: 'owner' | 'staff',
-    storeId?: string
-  ): Observable<RestModelLoginResponseDTO> {
-    this.tokenService.simulateSession();
-    this.syncUserFromToken(username, role, storeId);
-
-    const token = this.tokenService.getToken() ?? 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.simulated';
-    const simulatedRes: RestModelLoginResponseDTO = {
-      token: token,
-      refreshToken: this.tokenService.getRefreshToken() ?? 'simulated-refresh-token',
-      tokenType: 'Bearer'
-    };
-
-    return of(simulatedRes).pipe(delay(400));
-  }
-
-  /**
    * Sincroniza los datos del usuario a partir del payload decodificado del JWT en cookie.
    */
   private syncUserFromToken(
@@ -257,8 +249,8 @@ export class AuthService {
     if (payload) {
       this._currentUser.set({
         id: payload.sub,
-        username: usernameFallback ?? 'admin',
-        name: roleFallback === 'owner' ? 'Administrador B2B' : 'Colaborador POS',
+        username: usernameFallback ?? '',
+        name: usernameFallback ?? '',
         role: roleFallback,
         companyNit: storeFallback ?? this._selectedCompany()?.nit
       });
@@ -266,13 +258,13 @@ export class AuthService {
   }
 
   private getInitialUser(): AuthUser | null {
-    if (this.tokenService.isAuthenticated()) {
+    if (this.tokenService.hasValidSession()) {
       const payload = this.tokenService.payload();
       if (payload) {
         return {
           id: payload.sub,
-          username: 'admin',
-          name: 'Usuario Autenticado',
+          username: '',
+          name: '',
           role: 'owner'
         };
       }

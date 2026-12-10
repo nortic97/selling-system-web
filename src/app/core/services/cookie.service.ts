@@ -82,7 +82,12 @@ export class CookieService {
       return;
     }
     // Expira la cookie inmediatamente en el pasado
-    document.cookie = `${encodeURIComponent(name)}=; path=${path}; expires=Thu, 01 Jan 1970 00:00:00 GMT; samesite=Lax`;
+    let cookieString = `${encodeURIComponent(name)}=; path=${path}; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+    if (typeof location !== 'undefined' && location.protocol === 'https:') {
+      cookieString += '; secure';
+    }
+    cookieString += '; samesite=Lax';
+    document.cookie = cookieString;
   }
 
   /**

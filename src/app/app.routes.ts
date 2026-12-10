@@ -11,6 +11,11 @@ export const appRoutes: Routes = [
     loadChildren: () => import('./features/owner/owner.routes').then(m => m.ownerRoutes)
   },
   {
+    path: 'register',
+    redirectTo: 'owner/register',
+    pathMatch: 'full'
+  },
+  {
     path: 'employee',
     loadChildren: () => import('./features/employee/employee.routes').then(m => m.employeeRoutes)
   },

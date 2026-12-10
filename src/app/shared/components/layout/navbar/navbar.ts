@@ -1,8 +1,10 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
+import { APP_MESSAGES } from '../../../../core/constants/app-messages.constants';
 import { AuthService } from '../../../../core/services/auth.service';
 import { StoreService } from '../../../../core/services/store.service';
 import { TokenService } from '../../../../core/services/token.service';
+import { MessageService } from '../../../../core/services/message.service';
 
 @Component({
   selector: 'app-navbar',
@@ -21,6 +23,7 @@ export class Navbar {
   readonly storeService = inject(StoreService);
   readonly tokenService = inject(TokenService);
   private readonly router = inject(Router);
+  private readonly messageService = inject(MessageService);
 
   // Datos reactivos de la tienda y usuario
   readonly currentStore = computed(() => {
@@ -34,7 +37,8 @@ export class Navbar {
   readonly userDisplayName = computed(() => {
     const user = this.currentUser();
     if (user?.name) return user.name;
-    return this.variant() === 'owner' ? 'Administrador B2B' : 'Colaborador POS';
+    if (user?.username) return user.username;
+    return this.variant() === 'owner' ? 'Propietario' : 'Colaborador';
   });
 
   readonly userRoleLabel = computed(() => {
@@ -56,6 +60,7 @@ export class Navbar {
   onLogout(): void {
     const isEmployee = this.variant() === 'employee';
     this.authService.logout();
+    this.messageService.info(APP_MESSAGES.auth.LOGOUT_SUCCESS);
     if (isEmployee) {
       this.router.navigate(['/employee/login']);
     } else {

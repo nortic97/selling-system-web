@@ -49,6 +49,7 @@ export const environment = {
       basePath: 'http://localhost:8089/api/v1/ms/auth',
       loginUser: '/login',
       loginEmployee: '/employee/login',
+      registerUser: '/register',
       tokenExchange: '/token/exchange',
       refreshToken: '/refresh-token',
       logout: '/logout',

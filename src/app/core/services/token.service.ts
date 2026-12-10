@@ -11,10 +11,18 @@ export class TokenService {
 
   private readonly TOKEN_COOKIE_KEY = 'ss_auth_token';
   private readonly REFRESH_COOKIE_KEY = 'ss_refresh_token';
+  private readonly REMEMBER_COOKIE_KEY = 'ss_remember_me';
+  private readonly TAB_SESSION_STORAGE_KEY = 'ss_tab_session';
 
-  // Signals para estado reactivo del token y payload
-  private readonly _token = signal<string | null>(this.cookieService.get(this.TOKEN_COOKIE_KEY));
+  // Signals para estado reactivo del token, refresh token y preferencia de recordar sesión
+  private readonly _token = signal<string | null>(null);
   readonly token = this._token.asReadonly();
+
+  private readonly _refreshToken = signal<string | null>(null);
+  readonly refreshToken = this._refreshToken.asReadonly();
+
+  private readonly _rememberMe = signal<boolean>(false);
+  readonly rememberMe = this._rememberMe.asReadonly();
 
   // Payload computado decodificado del JWT
   readonly payload = computed<AuthTokenPayload | null>(() => {
@@ -36,9 +44,7 @@ export class TokenService {
   // Estado de expiración
   readonly isExpired = computed<boolean>(() => {
     const payload = this.payload();
-    if (!payload || !payload.exp) return true;
-    const nowInSeconds = Math.floor(Date.now() / 1000);
-    return payload.exp <= nowInSeconds;
+    return this.isPayloadExpired(payload);
   });
 
   // Estado de autenticación activo y válido
@@ -46,46 +52,98 @@ export class TokenService {
     return !!this._token() && !this.isExpired();
   });
 
+  constructor() {
+    this.restoreSessionFromCookies();
+  }
+
   /**
-   * Almacena la respuesta de autenticación en cookies.
-   * La cookie del token expira exactamente según el campo 'exp' del JWT.
+   * Almacena la respuesta real de autenticación (token y refreshToken) en cookies.
+   * - Si rememberMe está activo: guarda las cookies hasta la expiración (`exp`) de cada JWT.
+   * - Si rememberMe está inactivo: guarda cookies de sesión (sin `expires`) vinculadas a la pestaña
+   *   actual para eliminar los tokens al cerrar la pestaña o salir del navegador.
    */
-  saveSession(authResponse: AuthResponse): void {
+  saveSession(authResponse: AuthResponse, rememberMe?: boolean): void {
     const { token, refreshToken } = authResponse;
+    const shouldRemember = rememberMe ?? this._rememberMe();
     const payload = this.decodeJwtPayload(token);
+    const refreshPayload = refreshToken ? this.decodeJwtPayload(refreshToken) : null;
 
-    if (payload && payload.exp) {
-      // exp viene en segundos UNIX (ej. 1796179188)
-      const expirationDate = new Date(payload.exp * 1000);
+    if (shouldRemember) {
+      const tokenExpires = payload?.exp ? new Date(payload.exp * 1000) : 86400;
+      const refreshExpires = refreshPayload?.exp
+        ? new Date(refreshPayload.exp * 1000)
+        : 86400 * 7;
 
       this.cookieService.set(this.TOKEN_COOKIE_KEY, token, {
-        expires: expirationDate,
+        expires: tokenExpires,
         path: '/',
         sameSite: 'Lax'
       });
 
-      // El refreshToken usualmente tiene mayor vigencia o 7 días de respaldo
-      const refreshExpDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-      this.cookieService.set(this.REFRESH_COOKIE_KEY, refreshToken, {
-        expires: refreshExpDate,
+      if (refreshToken) {
+        this.cookieService.set(this.REFRESH_COOKIE_KEY, refreshToken, {
+          expires: refreshExpires,
+          path: '/',
+          sameSite: 'Lax'
+        });
+      } else {
+        this.cookieService.delete(this.REFRESH_COOKIE_KEY, '/');
+      }
+
+      this.cookieService.set(this.REMEMBER_COOKIE_KEY, 'true', {
+        expires: refreshExpires,
         path: '/',
         sameSite: 'Lax'
       });
+
+      this.removeTabSessionMarker();
     } else {
-      // Fallback si no tiene exp válido (1 día)
+      // Cookie de sesión (sin expires) para borrar al cerrar la pestaña o salir
       this.cookieService.set(this.TOKEN_COOKIE_KEY, token, {
-        expires: 86400,
         path: '/',
         sameSite: 'Lax'
       });
-      this.cookieService.set(this.REFRESH_COOKIE_KEY, refreshToken, {
-        expires: 86400 * 7,
-        path: '/',
-        sameSite: 'Lax'
-      });
+
+      if (refreshToken) {
+        this.cookieService.set(this.REFRESH_COOKIE_KEY, refreshToken, {
+          path: '/',
+          sameSite: 'Lax'
+        });
+      } else {
+        this.cookieService.delete(this.REFRESH_COOKIE_KEY, '/');
+      }
+
+      this.cookieService.delete(this.REMEMBER_COOKIE_KEY, '/');
+      this.setTabSessionMarker();
     }
 
     this._token.set(token);
+    this._refreshToken.set(refreshToken || null);
+    this._rememberMe.set(shouldRemember);
+  }
+
+  /**
+   * Valida en tiempo real si existe una sesión vigente (token presente, no expirado y política de pestaña válida).
+   */
+  hasValidSession(): boolean {
+    const token = this.getToken();
+    if (!token) {
+      return false;
+    }
+
+    if (!this.isRememberMeEnabled() && !this.hasTabSessionMarker()) {
+      this.clearSession();
+      return false;
+    }
+
+    const payload = this.decodeJwtPayload(token);
+    if (this.isPayloadExpired(payload)) {
+      this.cookieService.delete(this.TOKEN_COOKIE_KEY, '/');
+      this._token.set(null);
+      return false;
+    }
+
+    return true;
   }
 
   /**
@@ -96,10 +154,17 @@ export class TokenService {
   }
 
   /**
-   * Retorna el refresh token desde la cookie.
+   * Retorna el refresh token desde memoria o cookie.
    */
   getRefreshToken(): string | null {
-    return this.cookieService.get(this.REFRESH_COOKIE_KEY);
+    return this._refreshToken() ?? this.cookieService.get(this.REFRESH_COOKIE_KEY);
+  }
+
+  /**
+   * Indica si la sesión actual mantiene activa la preferencia de recordar cuenta.
+   */
+  isRememberMeEnabled(): boolean {
+    return this._rememberMe() || this.cookieService.get(this.REMEMBER_COOKIE_KEY) === 'true';
   }
 
   /**
@@ -125,53 +190,11 @@ export class TokenService {
   clearSession(): void {
     this.cookieService.delete(this.TOKEN_COOKIE_KEY, '/');
     this.cookieService.delete(this.REFRESH_COOKIE_KEY, '/');
+    this.cookieService.delete(this.REMEMBER_COOKIE_KEY, '/');
+    this.removeTabSessionMarker();
     this._token.set(null);
-  }
-
-  /**
-   * Genera y guarda un token simulado para pruebas de desarrollo alineado con el esquema exacto.
-   */
-  simulateSession(customPayload?: Partial<AuthTokenPayload>): void {
-    const now = Math.floor(Date.now() / 1000);
-    const simulatedPayload: AuthTokenPayload = {
-      iss: 'ms-auth',
-      sub: 'ae250ea2-29df-4166-ab3f-62722667f135',
-      type: 'access',
-      permissions: [
-        'employee_workspace.all',
-        'store.create',
-        'store.read',
-        'store.all',
-        'branch.delete',
-        'store.delete',
-        'system.all',
-        'store.update',
-        'branch.read',
-        'branch.all',
-        'employee.create',
-        'employee.read',
-        'branch.update',
-        'branch.create',
-        'employee.all',
-        'employee.delete',
-        'employee.update'
-      ],
-      iat: now,
-      exp: now + 3600 * 24, // 24 horas por defecto
-      ...customPayload
-    };
-
-    // Header simulado JWT
-    const header = { alg: 'HS256', typ: 'JWT' };
-    const encodedHeader = this.base64UrlEncode(JSON.stringify(header));
-    const encodedPayload = this.base64UrlEncode(JSON.stringify(simulatedPayload));
-    const simulatedToken = `${encodedHeader}.${encodedPayload}.simulatedSignature12345`;
-
-    this.saveSession({
-      token: simulatedToken,
-      refreshToken: 'simulated-refresh-token-xyz',
-      tokenType: 'Bearer'
-    });
+    this._refreshToken.set(null);
+    this._rememberMe.set(false);
   }
 
   /**
@@ -202,8 +225,75 @@ export class TokenService {
     }
   }
 
-  private base64UrlEncode(str: string): string {
-    const base64 = btoa(unescape(encodeURIComponent(str)));
-    return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  private restoreSessionFromCookies(): void {
+    const cookieToken = this.cookieService.get(this.TOKEN_COOKIE_KEY);
+    const cookieRefresh = this.cookieService.get(this.REFRESH_COOKIE_KEY);
+    const rememberMe = this.cookieService.get(this.REMEMBER_COOKIE_KEY) === 'true';
+
+    if (!cookieToken && !cookieRefresh) {
+      return;
+    }
+
+    // Si no eligió recordar cuenta y se cerró la pestaña/sesión, limpia las cookies residuales
+    if (!rememberMe && !this.hasTabSessionMarker()) {
+      this.clearSession();
+      return;
+    }
+
+    this._rememberMe.set(rememberMe);
+
+    if (cookieToken && !this.isPayloadExpired(this.decodeJwtPayload(cookieToken))) {
+      this._token.set(cookieToken);
+    } else if (cookieToken) {
+      this.cookieService.delete(this.TOKEN_COOKIE_KEY, '/');
+    }
+
+    if (cookieRefresh) {
+      const refreshPayload = this.decodeJwtPayload(cookieRefresh);
+      if (refreshPayload && this.isPayloadExpired(refreshPayload)) {
+        this.cookieService.delete(this.REFRESH_COOKIE_KEY, '/');
+      } else {
+        this._refreshToken.set(cookieRefresh);
+      }
+    }
+  }
+
+  private isPayloadExpired(payload: AuthTokenPayload | null): boolean {
+    if (!payload || !payload.exp) {
+      return true;
+    }
+    const nowInSeconds = Math.floor(Date.now() / 1000);
+    return payload.exp <= nowInSeconds;
+  }
+
+  private setTabSessionMarker(): void {
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem(this.TAB_SESSION_STORAGE_KEY, '1');
+      }
+    } catch {
+      // Ignorar en entornos restringidos
+    }
+  }
+
+  private removeTabSessionMarker(): void {
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem(this.TAB_SESSION_STORAGE_KEY);
+      }
+    } catch {
+      // Ignorar en entornos restringidos
+    }
+  }
+
+  private hasTabSessionMarker(): boolean {
+    try {
+      return (
+        typeof sessionStorage !== 'undefined' &&
+        sessionStorage.getItem(this.TAB_SESSION_STORAGE_KEY) === '1'
+      );
+    } catch {
+      return false;
+    }
   }
 }

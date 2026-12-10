@@ -8,6 +8,11 @@ export const ownerRoutes: Routes = [
     title: 'Selling System POS | Acceso Propietario',
   },
   {
+    path: 'register',
+    loadComponent: () => import('./pages/register/register').then((m) => m.Register),
+    title: 'Selling System POS | Registro de Usuario',
+  },
+  {
     path: 'dashboard',
     loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
     canActivate: [authGuard],

@@ -6,6 +6,16 @@ export * from './menu-item.model';
 
 export type AccessType = 'SYSTEM' | 'POS' | 'ADMIN';
 
+export enum DocumentTypeEnum {
+  CC = 'CC',
+  TI = 'TI',
+  DNI = 'DNI',
+  NIT = 'NIT',
+  PEP = 'PEP',
+}
+
+export type DocumentType = 'CC' | 'TI' | 'DNI' | 'NIT' | 'PEP';
+
 export interface RestModelLoginRequestDTO {
   username: string; // minLength 4, maxLength 100
   password: string; // minLength 8, maxLength 255
@@ -29,6 +39,43 @@ export interface RestModelTokenExchangeRequestDTO {
 }
 
 export type TokenExchangeRequestDTO = RestModelTokenExchangeRequestDTO;
+
+export interface RestModelRegisterUserRequestDTO {
+  firstName: string; // maxLength 100
+  lastName: string; // maxLength 100
+  documentType: DocumentType | string;
+  documentNumber: string; // maxLength 100
+  username: string; // minLength 4, maxLength 100
+  password: string; // minLength 8, maxLength 255
+  email: string; // format email, maxLength 255
+  phone: string; // maxLength 20
+  address?: string; // maxLength 255
+  dateOfBirth?: string; // format date (YYYY-MM-DD)
+  photoUrl?: string;
+}
+
+export type RegisterUserRequestDTO = RestModelRegisterUserRequestDTO;
+
+export interface RestModelUserResponseDTO {
+  id: string; // UUID v4
+  firstName: string;
+  lastName: string;
+  documentType: DocumentType | string;
+  documentNumber: string;
+  username: string;
+  email: string;
+  password?: string | null;
+  phone?: string | null;
+  isActive: boolean;
+  address?: string | null;
+  dateOfBirth?: string | null;
+  photoUrl?: string | null;
+  createdAt: string; // format date-time
+  updatedAt: string; // format date-time
+  deletedAt?: string | null;
+}
+
+export type UserResponseDTO = RestModelUserResponseDTO;
 
 export interface RestModelLoginResponseDTO {
   token: string;

@@ -111,6 +111,11 @@ export class Home {
     this.router.navigate(['/owner/login']);
   }
 
+  navigateToRegister(): void {
+    this.closeAuthModal();
+    this.router.navigate(['/owner/register']);
+  }
+
   navigateToEmployeeLogin(): void {
     this.closeAuthModal();
     this.router.navigate(['/employee/login']);

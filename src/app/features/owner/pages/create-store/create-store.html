@@ -1,0 +1,541 @@
+<div class="min-h-screen w-full flex bg-slate-50">
+  <!-- Panel de Marca (Visible en pantallas medianas y grandes) -->
+  <aside
+    class="hidden lg:flex lg:w-5/12 xl:w-1/2 relative bg-slate-900 text-white flex-col justify-between p-12 overflow-hidden"
+    aria-label="Información corporativa"
+  >
+    <div class="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 opacity-90" aria-hidden="true"></div>
+    <div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-emerald-600/10 blur-3xl pointer-events-none" aria-hidden="true"></div>
+    <div class="absolute -left-24 -bottom-24 w-96 h-96 rounded-full bg-indigo-600/10 blur-3xl pointer-events-none" aria-hidden="true"></div>
+
+    <div class="relative z-10">
+      <div class="flex items-center space-x-3">
+        <div class="h-10 w-10 rounded-lg bg-emerald-600 flex items-center justify-center shadow-md shadow-emerald-500/20" aria-hidden="true">
+          <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="text-xl font-bold tracking-tight text-white block">Selling System</span>
+          <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Enterprise Platform</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative z-10 max-w-lg my-auto py-12">
+      <div class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-6">
+        <span class="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 mr-2" aria-hidden="true"></span>
+        Creación de Tienda
+      </div>
+      <h1 class="text-3xl xl:text-4xl font-extrabold tracking-tight text-white mb-6 leading-tight">
+        Configure su nueva tienda en minutos.
+      </h1>
+      <p class="text-slate-300 text-base leading-relaxed mb-8">
+        Complete la información fiscal y comercial para registrar su tienda en el sistema y comenzar a operar.
+      </p>
+
+      <ul class="space-y-4 pt-4 border-t border-slate-800 list-none" aria-label="Beneficios de la tienda">
+        <li class="flex items-center space-x-3">
+          <div class="flex-shrink-0 h-5 w-5 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-400" aria-hidden="true">
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <span class="text-sm text-slate-300">Configuración de identificación fiscal</span>
+        </li>
+        <li class="flex items-center space-x-3">
+          <div class="flex-shrink-0 h-5 w-5 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-400" aria-hidden="true">
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <span class="text-sm text-slate-300">Información comercial y de contacto</span>
+        </li>
+        <li class="flex items-center space-x-3">
+          <div class="flex-shrink-0 h-5 w-5 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-400" aria-hidden="true">
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <span class="text-sm text-slate-300">Gestión de sucursales y terminales</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="relative z-10 text-xs text-slate-400 flex items-center justify-between border-t border-slate-800/80 pt-6">
+      <span>© 2026 Selling System POS</span>
+      <span>Configuración de Tienda</span>
+    </div>
+  </aside>
+
+  <!-- Panel del Formulario de Creación -->
+  <main class="flex-1 flex flex-col jsutify-center px-6 py-10 sm:px-10 lg:px-14 xl:px-20 bg-white overflow-y-auto">
+    <div class="mx-auto w-full max-w-xl">
+      <!-- Marca en móvil -->
+      <div class="lg:hidden flex items-center space-x-3 mb-8">
+        <div class="h-9 w-9 rounded-lg bg-emerald-600 flex items-center justify-center shadow-sm" aria-hidden="true">
+          <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-lg font-bold text-slate-900 block leading-tight">Selling System</span>
+          <span class="text-xs uppercase tracking-wider text-slate-500 font-medium">Enterprise Platform</span>
+        </div>
+      </div>
+
+      <!-- Encabezado -->
+      <header class="mb-7">
+        <div class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-800 mb-3 border border-slate-200">
+          Creación de Tienda
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          Nueva tienda
+        </h2>
+        <p class="mt-2 text-sm text-slate-600">
+          Complete la información requerida (<span class="text-red-500 font-semibold">*</span>) para registrar su tienda.
+        </p>
+      </header>
+
+      <!-- Alerta de Error -->
+      @if (errorMessage()) {
+        <div
+          role="alert"
+          aria-live="polite"
+          class="mb-6 p-4 rounded-lg bg-red-50 border border-red-200 flex items-start space-x-3"
+        >
+          <svg class="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div class="flex-1 text-sm text-red-700 space-y-1">
+            <p class="font-medium">{{ errorMessage() }}</p>
+            @if (fieldErrorDetails().length > 0) {
+              <ul class="list-disc list-inside text-xs space-y-0.5">
+                @for (detail of fieldErrorDetails(); track detail.field) {
+                  <li><span class="font-semibold">{{ detail.field }}:</span> {{ detail.message }}</li>
+                }
+              </ul>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Formulario de Creación -->
+      <form [formGroup]="createStoreForm" (ngSubmit)="onSubmit()" novalidate class="space-y-6">
+        <!-- Información Fiscal -->
+        <div class="space-y-4">
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Información Fiscal
+          </span>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div class="sm:col-span-1">
+              <label for="taxType" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Tipo ID Fiscal <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="taxType"
+                formControlName="taxType"
+                [attr.aria-invalid]="isFieldInvalid('taxType')"
+                class="block w-full px-3 py-2.5 text-sm rounded-lg border bg-white text-slate-900 font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 border-slate-300 cursor-pointer"
+              >
+                @for (taxType of taxTypeOptions; track taxType) {
+                  <option [value]="taxType">{{ taxType }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="taxId" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Número ID Fiscal <span class="text-red-500">*</span>
+              </label>
+              <input
+                id="taxId"
+                type="text"
+                formControlName="taxId"
+                maxlength="100"
+                placeholder="Ej. 900123456"
+                [attr.aria-invalid]="isFieldInvalid('taxId')"
+                [attr.aria-describedby]="isFieldInvalid('taxId') ? 'taxId-error' : null"
+                class="block w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+                [class.border-slate-300]="!isFieldInvalid('taxId')"
+                [class.border-red-500]="isFieldInvalid('taxId')"
+                [class.focus:ring-red-500]="isFieldInvalid('taxId')"
+              />
+              @if (isFieldInvalid('taxId')) {
+                <div id="taxId-error" class="mt-1 text-xs text-red-600" role="status">
+                  @if (controls.taxId.errors?.['required']) {
+                    <span>El número de identificación fiscal es requerido.</span>
+                  } @else if (controls.taxId.errors?.['maxlength']) {
+                    <span>Máximo 100 caracteres.</span>
+                  }
+                </div>
+              }
+            </div>
+
+            <div>
+              <label for="taxIdDv" class="block text-sm font-medium text-slate-700 mb-1.5">
+                DV
+              </label>
+              <input
+                id="taxIdDv"
+                type="text"
+                formControlName="taxIdDv"
+                maxlength="1"
+                placeholder="Ej. 1"
+                [attr.aria-invalid]="isFieldInvalid('taxIdDv')"
+                [attr.aria-describedby]="isFieldInvalid('taxIdDv') ? 'taxIdDv-error' : null"
+                class="block w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+                [class.border-slate-300]="!isFieldInvalid('taxIdDv')"
+                [class.border-red-500]="isFieldInvalid('taxIdDv')"
+                [class.focus:ring-red-500]="isFieldInvalid('taxIdDv')"
+              />
+              @if (isFieldInvalid('taxIdDv')) {
+                <div id="taxIdDv-error" class="mt-1 text-xs text-red-600" role="status">
+                  <span>Máximo 1 carácter.</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Información Comercial -->
+        <div class="pt-4 border-t border-slate-100 space-y-4">
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Información Comercial
+          </span>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="name" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Nombre Comercial <span class="text-red-500">*</span>
+              </label>
+              <input
+                id="name"
+                type="text"
+                formControlName="name"
+                maxlength="255"
+                placeholder="Ej. Tienda Central"
+                [attr.aria-invalid]="isFieldInvalid('name')"
+                [attr.aria-describedby]="isFieldInvalid('name') ? 'name-error' : null"
+                class="block w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+                [class.border-slate-300]="!isFieldInvalid('name')"
+                [class.border-red-500]="isFieldInvalid('name')"
+                [class.focus:ring-red-500]="isFieldInvalid('name')"
+              />
+              @if (isFieldInvalid('name')) {
+                <div id="name-error" class="mt-1 text-xs text-red-600" role="status">
+                  @if (controls.name.errors?.['required']) {
+                    <span>El nombre comercial es requerido.</span>
+                  } @else if (controls.name.errors?.['maxlength']) {
+                    <span>Máximo 255 caracteres.</span>
+                  }
+                </div>
+              }
+            </div>
+
+            <div>
+              <label for="legalName" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Razón Social
+              </label>
+              <input
+                id="legalName"
+                type="text"
+                formControlName="legalName"
+                maxlength="255"
+                placeholder="Ej. Mi Empresa S.A.S."
+                [attr.aria-invalid]="isFieldInvalid('legalName')"
+                [attr.aria-describedby]="isFieldInvalid('legalName') ? 'legalName-error' : null"
+                class="block w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+                [class.border-slate-300]="!isFieldInvalid('legalName')"
+                [class.border-red-500]="isFieldInvalid('legalName')"
+                [class.focus:ring-red-500]="isFieldInvalid('legalName')"
+              />
+              @if (isFieldInvalid('legalName')) {
+                <div id="legalName-error" class="mt-1 text-xs text-red-600" role="status">
+                  <span>Máximo 255 caracteres.</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div>
+            <label for="slogan" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Eslogan
+            </label>
+            <input
+              id="slogan"
+              type="text"
+              formControlName="slogan"
+              maxlength="255"
+              placeholder="Ej. La mejor opción"
+              [attr.aria-invalid]="isFieldInvalid('slogan')"
+              [attr.aria-describedby]="isFieldInvalid('slogan') ? 'slogan-error' : null"
+              class="block w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+              [class.border-slate-300]="!isFieldInvalid('slogan')"
+              [class.border-red-500]="isFieldInvalid('slogan')"
+              [class.focus:ring-red-500]="isFieldInvalid('slogan')"
+            />
+            @if (isFieldInvalid('slogan')) {
+              <div id="slogan-error" class="mt-1 text-xs text-red-600" role="status">
+                <span>Máximo 255 caracteres.</span>
+              </div>
+            }
+          </div>
+
+          <div>
+            <label for="description" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Descripción
+            </label>
+            <textarea
+              id="description"
+              formControlName="description"
+              rows="3"
+              placeholder="Descripción breve de la tienda"
+              class="block w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 resize-none"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Información de Ubicación -->
+        <div class="pt-4 border-t border-slate-100 space-y-4">
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Ubicación
+          </span>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="country" class="block text-sm font-medium text-slate-700 mb-1.5">
+                País
+              </label>
+              <select
+                id="country"
+                formControlName="country"
+                [attr.aria-invalid]="isFieldInvalid('country')"
+                class="block w-full px-3 py-2.5 text-sm rounded-lg border bg-white text-slate-900 font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 border-slate-300 cursor-pointer"
+              >
+                <option value="">Seleccione...</option>
+                @for (country of countryOptions; track country) {
+                  <option [value]="country">{{ country }}</option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <label for="stateProvince" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Estado/Provincia
+              </label>
+              <select
+                id="stateProvince"
+                formControlName="stateProvince"
+                [attr.aria-invalid]="isFieldInvalid('stateProvince')"
+                class="block w-full px-3 py-2.5 text-sm rounded-lg border bg-white text-slate-900 font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 border-slate-300 cursor-pointer"
+              >
+                <option value="">Seleccione...</option>
+                @for (state of stateOptions; track state) {
+                  <option [value]="state">{{ state }}</option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <label for="city" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Ciudad
+              </label>
+              <select
+                id="city"
+                formControlName="city"
+                [attr.aria-invalid]="isFieldInvalid('city')"
+                class="block w-full px-3 py-2.5 text-sm rounded-lg border bg-white text-slate-900 font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 border-slate-300 cursor-pointer"
+              >
+                <option value="">Seleccione...</option>
+                @for (city of cityOptions; track city) {
+                  <option [value]="city">{{ city }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="address" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Dirección
+            </label>
+            <input
+              id="address"
+              type="text"
+              formControlName="address"
+              maxlength="255"
+              placeholder="Ej. Calle 50 # 45-20"
+              [attr.aria-invalid]="isFieldInvalid('address')"
+              [attr.aria-describedby]="isFieldInvalid('address') ? 'address-error' : null"
+              class="block w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+              [class.border-slate-300]="!isFieldInvalid('address')"
+              [class.border-red-500]="isFieldInvalid('address')"
+              [class.focus:ring-red-500]="isFieldInvalid('address')"
+            />
+            @if (isFieldInvalid('address')) {
+              <div id="address-error" class="mt-1 text-xs text-red-600" role="status">
+                <span>Máximo 255 caracteres.</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Información de Contacto -->
+        <div class="pt-4 border-t border-slate-100 space-y-4">
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Información de Contacto
+          </span>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div>
+              <label for="phoneCountryCode" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Código País
+              </label>
+              <select
+                id="phoneCountryCode"
+                formControlName="phoneCountryCode"
+                [attr.aria-invalid]="isFieldInvalid('phoneCountryCode')"
+                class="block w-full px-3 py-2.5 text-sm rounded-lg border bg-white text-slate-900 font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 border-slate-300 cursor-pointer"
+              >
+                @for (code of phoneCountryCodeOptions; track code) {
+                  <option [value]="code">{{ code }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="sm:col-span-3">
+              <label for="phoneNumber" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Teléfono
+              </label>
+              <input
+                id="phoneNumber"
+                type="tel"
+                formControlName="phoneNumber"
+                maxlength="20"
+                placeholder="Ej. 300 123 4567"
+                [attr.aria-invalid]="isFieldInvalid('phoneNumber')"
+                [attr.aria-describedby]="isFieldInvalid('phoneNumber') ? 'phoneNumber-error' : null"
+                class="block w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+                [class.border-slate-300]="!isFieldInvalid('phoneNumber')"
+                [class.border-red-500]="isFieldInvalid('phoneNumber')"
+                [class.focus:ring-red-500]="isFieldInvalid('phoneNumber')"
+              />
+              @if (isFieldInvalid('phoneNumber')) {
+                <div id="phoneNumber-error" class="mt-1 text-xs text-red-600" role="status">
+                  <span>Máximo 20 caracteres.</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div>
+            <label for="contactEmail" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Correo de Contacto
+            </label>
+            <input
+              id="contactEmail"
+              type="email"
+              formControlName="contactEmail"
+              maxlength="255"
+              list="emailDomains"
+              placeholder="contacto@tienda.com"
+              [attr.aria-invalid]="isFieldInvalid('contactEmail')"
+              [attr.aria-describedby]="isFieldInvalid('contactEmail') ? 'contactEmail-error' : null"
+              class="block w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+              [class.border-slate-300]="!isFieldInvalid('contactEmail')"
+              [class.border-red-500]="isFieldInvalid('contactEmail')"
+              [class.focus:ring-red-500]="isFieldInvalid('contactEmail')"
+            />
+            <datalist id="emailDomains">
+              @for (domain of emailDomainOptions; track domain) {
+                <option [value]="domain">{{ domain }}</option>
+              }
+            </datalist>
+            @if (isFieldInvalid('contactEmail')) {
+              <div id="contactEmail-error" class="mt-1 text-xs text-red-600" role="status">
+                @if (controls.contactEmail.errors?.['email']) {
+                  <span>Ingrese un correo electrónico válido.</span>
+                } @else if (controls.contactEmail.errors?.['maxlength']) {
+                  <span>Máximo 255 caracteres.</span>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Configuración -->
+        <div class="pt-4 border-t border-slate-100 space-y-4">
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Configuración
+          </span>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="currencyCode" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Moneda <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="currencyCode"
+                formControlName="currencyCode"
+                [attr.aria-invalid]="isFieldInvalid('currencyCode')"
+                class="block w-full px-3 py-2.5 text-sm rounded-lg border bg-white text-slate-900 font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 border-slate-300 cursor-pointer"
+              >
+                @for (currency of currencyCodeOptions; track currency) {
+                  <option [value]="currency">{{ currency }}</option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <label for="logoUrl" class="block text-sm font-medium text-slate-700 mb-1.5">
+                Logo
+              </label>
+              <input
+                id="logoUrl"
+                type="file"
+                accept="image/*"
+                [attr.aria-invalid]="isFieldInvalid('logoUrl')"
+                class="block w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
+                [class.border-red-500]="isFieldInvalid('logoUrl')"
+                [class.focus:ring-red-500]="isFieldInvalid('logoUrl')"
+              />
+              <p class="mt-1 text-xs text-slate-500">Funcionalidad de carga de archivo pendiente</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botón de Envío -->
+        <div class="pt-3">
+          <button
+            type="submit"
+            [disabled]="isLoading() || createStoreForm.invalid"
+            class="w-full flex justify-center items-center py-2.5 px-4 rounded-lg text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            @if (isLoading()) {
+              <svg class="animate-spin -ml-1 mr-2.5 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span>Creando tienda...</span>
+            } @else {
+              <span>Crear tienda</span>
+            }
+          </button>
+        </div>
+      </form>
+
+      <!-- Enlace al Dashboard -->
+      <div class="mt-6 text-center">
+        <p class="text-xs text-slate-600">
+          <a
+            routerLink="/owner/dashboard"
+            class="font-semibold text-emerald-600 hover:text-emerald-700 transition-colors focus:outline-none focus:underline"
+          >
+            Volver al panel
+          </a>
+        </p>
+      </div>
+    </div>
+  </main>
+</div>

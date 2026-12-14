@@ -5,12 +5,14 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { StoreService } from '../../../../core/services/store.service';
 import { TokenService } from '../../../../core/services/token.service';
 import { MessageService } from '../../../../core/services/message.service';
+import { BranchService } from '../../../../core/services/branch.service';
+import { TitleCasePipe } from '@angular/common';
 
 @Component({
   selector: 'app-navbar',
-  imports: [],
+  imports: [TitleCasePipe],
   templateUrl: './navbar.html',
-  styleUrl: './navbar.scss'
+  styleUrl: './navbar.scss',
 })
 export class Navbar {
   readonly title = input<string>('Selling System POS');
@@ -22,6 +24,7 @@ export class Navbar {
   readonly authService = inject(AuthService);
   readonly storeService = inject(StoreService);
   readonly tokenService = inject(TokenService);
+  readonly branchService = inject(BranchService);
   private readonly router = inject(Router);
   private readonly messageService = inject(MessageService);
 
@@ -34,8 +37,20 @@ export class Navbar {
     return this.authService.currentUser();
   });
 
+  readonly isUserLoading = computed(() => {
+    return this.authService.isUserLoading();
+  });
+
+  readonly currentBranch = computed(() => {
+    return this.branchService.currentBranch();
+  });
+
   readonly userDisplayName = computed(() => {
     const user = this.currentUser();
+
+    if (user?.firstName && user?.lastName) {
+      return `${user.firstName} ${user.lastName}`;
+    }
     if (user?.name) return user.name;
     if (user?.username) return user.username;
     return this.variant() === 'owner' ? 'Propietario' : 'Colaborador';
@@ -70,5 +85,15 @@ export class Navbar {
 
   onChangeStore(): void {
     this.storeService.openStoreModal();
+  }
+
+  onChangeBranch(): void {
+    // Si hay tienda seleccionada, abrir directamente el selector de sucursales
+    if (this.storeService.currentStore()) {
+      this.storeService.openBranchModal();
+    } else {
+      // Si no hay tienda seleccionada, abrir el selector de tienda
+      this.storeService.openStoreModal();
+    }
   }
 }

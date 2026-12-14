@@ -75,8 +75,6 @@ export interface RestModelUserResponseDTO {
   deletedAt?: string | null;
 }
 
-export type UserResponseDTO = RestModelUserResponseDTO;
-
 export interface RestModelLoginResponseDTO {
   token: string;
   refreshToken: string;
@@ -127,6 +125,32 @@ export interface AuthUser {
   id: string;
   username: string;
   name: string;
+  firstName?: string;
+  lastName?: string;
   role: 'owner' | 'admin' | 'staff';
   companyNit?: string;
+}
+
+export interface UserResponseDTO {
+  id: string;
+  firstName: string;
+  lastName: string;
+  documentType: DocumentType | string;
+  documentNumber: string;
+  username: string;
+  email: string;
+  password?: string | null;
+  phone?: string | null;
+  isActive: boolean;
+  address?: string | null;
+  dateOfBirth?: string | null;
+  photoUrl?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt?: string | null;
+}
+
+export interface AuthenticateRequest {
+  username: string;
+  password: string;
 }

@@ -1,12 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
 import { B2bShell } from '../../../../shared/components/layout/b2b-shell/b2b-shell';
 import { APP_MESSAGES } from '../../../../core/constants/app-messages.constants';
 import { AuthService } from '../../../../core/services/auth.service';
 import { StoreService } from '../../../../core/services/store.service';
 import { TokenService } from '../../../../core/services/token.service';
 import { StoreSelectionModal } from '../../components/store-selection-modal/store-selection-modal';
-import { StoreSummary } from '../../../../core/models/company-store.model';
+import { StoreSummary } from '../../../../core/models/store-page.model';
 
 export interface BranchPerformance {
   id: string;
@@ -29,7 +30,7 @@ export interface OwnerGlobalMetrics {
 
 @Component({
   selector: 'app-owner-dashboard',
-  imports: [B2bShell, CurrencyPipe, DecimalPipe, StoreSelectionModal],
+  imports: [B2bShell, CurrencyPipe, DecimalPipe, StoreSelectionModal, RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
 })
@@ -37,6 +38,7 @@ export class Dashboard {
   private readonly authService = inject(AuthService);
   readonly storeService = inject(StoreService);
   readonly tokenService = inject(TokenService);
+  private readonly router = inject(Router);
 
   readonly messages = APP_MESSAGES;
 
@@ -61,6 +63,16 @@ export class Dashboard {
 
   onStoreSelected(_store: StoreSummary): void {
     this.storeService.closeStoreModal();
+  }
+
+  onCreateStore(): void {
+    this.storeService.closeStoreModal();
+    this.router.navigate(['/owner/create-store']);
+  }
+
+  onCreateBranch(): void {
+    this.storeService.closeStoreModal();
+    this.router.navigate(['/owner/create-branch']);
   }
 
   // KPIs iniciales sin datos ficticios

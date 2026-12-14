@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { RestModelErrorResponseDTO } from '../models/auth.model';
 
 export const GENERIC_ERROR_MESSAGE =
-  'Ha ocurrido un error inesperado. Por favor intente nuevamente.';
+  'Error al cargar. Por favor intente nuevamente.';
 
 /**
  * Extrae el payload de error del backend si tiene la estructura esperada.

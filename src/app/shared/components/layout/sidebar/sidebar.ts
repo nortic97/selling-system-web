@@ -17,8 +17,10 @@ import { MenuGroup } from '../../../../core/models/menu-item.model';
 export class Sidebar {
   readonly variant = input<'owner' | 'employee'>('owner');
   readonly isOpen = input<boolean>(false);
+  readonly collapsed = input<boolean>(false);
 
   readonly closeSidebar = output<void>();
+  readonly toggleCollapse = output<void>();
 
   private readonly menuService = inject(MenuService);
   private readonly tokenService = inject(TokenService);

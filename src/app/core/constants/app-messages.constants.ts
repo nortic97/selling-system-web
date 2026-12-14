@@ -12,13 +12,13 @@ export const APP_MESSAGES = {
     EMPTY_SIDEBAR: 'Sin información de menú disponible.',
   },
   store: {
-    NOT_CREATED: 'No se han creado tiendas.',
-    NO_RESULTS: 'No se encontraron tiendas con ese criterio.',
+    NOT_CREATED: 'Sin registros',
+    NO_RESULTS: 'Sin registros',
     NO_SELECTION: 'Sin tienda seleccionada',
     NO_SELECTION_TITLE: 'Ninguna tienda seleccionada actualmente',
     NO_SELECTION_DESCRIPTION:
       'Por favor cree o elija la tienda sobre la que desea supervisar ventas, arqueos e inventario.',
-    LOAD_ERROR: 'No fue posible consultar las tiendas del propietario.',
+    LOAD_ERROR: 'Error al cargar las tiendas.',
     LOADING_LIST: 'Cargando tiendas disponibles...',
     LOADING_BY_TAX: 'Consultando datos de la empresa...',
   },

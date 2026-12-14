@@ -1,0 +1,502 @@
+<div
+  class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="employee-modal-title"
+>
+  <!-- Backdrop -->
+  <div
+    class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm"
+    (click)="onBackdropClick()"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Panel del Modal -->
+  <div class="relative w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900 z-10 max-h-[90vh] overflow-y-auto">
+    <!-- Encabezado -->
+    <div class="flex items-start justify-between border-b border-slate-100 px-6 py-5 dark:border-slate-800">
+      <div class="flex items-center gap-4 min-w-0">
+        @if (hasPhoto()) {
+          <img
+            [src]="employee().photoUrl"
+            [alt]="employeeFullName() | titlecase"
+            class="h-14 w-14 flex-shrink-0 rounded-full object-cover border border-slate-200 dark:border-slate-700"
+          />
+        } @else {
+          <div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-brand-600 text-lg font-bold text-white">
+            {{ employeeInitials() }}
+          </div>
+        }
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="employee-modal-title" class="text-lg font-bold text-slate-900 dark:text-white truncate">
+              {{ employeeFullName() | titlecase }}
+            </h3>
+            @if (employee().isActive) {
+              <span class="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                Activo
+              </span>
+            } @else {
+              <span class="inline-flex items-center rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+                Inactivo
+              </span>
+            }
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {{ employee().documentType }}: {{ employee().documentNumber }} &bull; @{{ employee().username }}
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        (click)="close.emit()"
+        aria-label="Cerrar"
+        class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-300 transition-colors"
+      >
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Alerta de Error -->
+    @if (errorMessage()) {
+      <div
+        role="alert"
+        aria-live="polite"
+        class="mx-6 mt-4 p-4 rounded-lg bg-red-50 border border-red-200 flex items-start space-x-3 dark:bg-red-950/50 dark:border-red-900/50"
+      >
+        <svg class="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5 dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <div class="flex-1 text-sm text-red-700 dark:text-red-300 space-y-1">
+          <p class="font-medium">{{ errorMessage() }}</p>
+          @if (fieldErrorDetails().length > 0) {
+            <ul class="list-disc list-inside text-xs space-y-0.5">
+              @for (detail of fieldErrorDetails(); track detail.field) {
+                <li><span class="font-semibold">{{ detail.field }}:</span> {{ detail.message }}</li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Formulario de edición -->
+    <form [formGroup]="editForm" (ngSubmit)="onSave()" novalidate class="px-6 py-5 space-y-5">
+      <!-- Información Personal -->
+      <div class="space-y-4">
+        <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+          Información Personal
+        </span>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="emp-firstName" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Nombres <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="emp-firstName"
+              type="text"
+              formControlName="firstName"
+              maxlength="100"
+              [attr.aria-invalid]="isFieldInvalid('firstName')"
+              class="block w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 disabled:opacity-60 disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-800"
+              [class.border-slate-300]="!isFieldInvalid('firstName')"
+              [class.border-red-500]="isFieldInvalid('firstName')"
+            />
+            @if (isFieldInvalid('firstName')) {
+              <div class="mt-1 text-xs text-red-600" role="status">
+                <span>Los nombres son requeridos.</span>
+              </div>
+            }
+          </div>
+
+          <div>
+            <label for="emp-lastName" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Apellidos <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="emp-lastName"
+              type="text"
+              formControlName="lastName"
+              maxlength="100"
+              [attr.aria-invalid]="isFieldInvalid('lastName')"
+              class="block w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 disabled:opacity-60 disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-800"
+              [class.border-slate-300]="!isFieldInvalid('lastName')"
+              [class.border-red-500]="isFieldInvalid('lastName')"
+            />
+            @if (isFieldInvalid('lastName')) {
+              <div class="mt-1 text-xs text-red-600" role="status">
+                <span>Los apellidos son requeridos.</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="emp-documentType" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Tipo Doc. <span class="text-red-500">*</span>
+            </label>
+            <select
+              id="emp-documentType"
+              formControlName="documentType"
+              class="block w-full px-3 py-2.5 text-sm rounded-lg border bg-white text-slate-900 font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 border-slate-300 cursor-pointer disabled:opacity-60 disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-800"
+            >
+              @for (type of documentTypeOptions; track type) {
+                <option [value]="type">{{ type }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="emp-documentNumber" class="block text-sm font-medium text-slate-700 mb-1.5">
+              Número de Documento <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="emp-documentNumber"
+              type="text"
+              formControlName="documentNumber"
+              maxlength="100"
+              [attr.aria-invalid]="isFieldInvalid('documentNumber')"
+              class="block w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 disabled:opacity-60 disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-800"
+              [class.border-slate-300]="!isFieldInvalid('documentNumber')"
+              [class.border-red-500]="isFieldInvalid('documentNumber')"
+            />
+            @if (isFieldInvalid('documentNumber')) {
+              <div class="mt-1 text-xs text-red-600" role="status">
+                <span>El número de documento es requerido.</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div>
+          <label for="emp-address" class="block text-sm font-medium text-slate-700 mb-1.5">
+            Dirección
+          </label>
+          <input
+            id="emp-address"
+            type="text"
+            formControlName="address"
+            maxlength="255"
+            [attr.aria-invalid]="isFieldInvalid('address')"
+            class="block w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-slate-900 placeholder-slate-400 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 disabled:opacity-60 disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-800"
+            [class.border-slate-300]="!isFieldInvalid('address')"
+            [class.border-red-500]="isFieldInvalid('address')"
+          />
+        </div>
+
+        <div>
+          <label for="emp-dateOfBirth" class="block text-sm font-medium text-slate-700 mb-1.5">
+            Fecha de Nacimiento
+          </label>
+          <input
+            id="emp-dateOfBirth"
+            type="date"
+            formControlName="dateOfBirth"
+            class="block w-full px-3.5 py-2.5 text-sm rounded-lg border bg-white text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 border-slate-300 disabled:opacity-60 disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-800"
+          />
+        </div>
+      </div>
+
+      <!-- Datos de cuenta (campos sensibles con candado) -->
+      <div class="pt-4 border-t border-slate-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Datos de Cuenta
+          </span>
+          <span class="text-[11px] text-slate-400">
+            Los campos sensibles requieren desbloqueo para editarse
+          </span>
+        </div>
+
+        <!-- Warning de campo sensible en edición -->
+        @if (editingSensitiveField(); as sensitiveField) {
+          <div
+            role="alert"
+            class="rounded-lg border border-amber-200 bg-amber-50 p-3 flex items-start space-x-2.5 dark:border-amber-900/50 dark:bg-amber-950/40"
+          >
+            <svg class="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <p class="text-xs text-amber-800 dark:text-amber-200">
+              Está editando el campo <span class="font-semibold">{{ sensitiveField }}</span>.
+              Es un dato sensible: el resto del formulario está bloqueado hasta que guarde
+              el cambio o cancele la edición.
+            </p>
+          </div>
+        }
+
+        <div class="space-y-2">
+          <!-- Usuario -->
+          <div class="rounded-lg bg-slate-50 px-3 py-2.5 dark:bg-slate-800/60">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <span class="block text-[11px] text-slate-400">Usuario</span>
+                @if (editingSensitiveField() === 'username') {
+                  <input
+                    id="sensitive-username"
+                    type="text"
+                    [formControl]="sensitiveForm.controls.username"
+                    maxlength="100"
+                    placeholder="Ej. jperez"
+                    class="mt-1 block w-full rounded-md border bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                    [class.border-red-400]="isSensitiveFieldInvalid('username')"
+                    [class.border-slate-300]="!isSensitiveFieldInvalid('username')"
+                  />
+                } @else {
+                  <span class="font-medium text-slate-800 dark:text-slate-200 truncate block">
+                    {{ employee().username }}
+                  </span>
+                }
+              </div>
+              @if (editingSensitiveField() === 'username') {
+                <div class="flex items-center gap-1 flex-shrink-0">
+                  <button
+                    type="button"
+                    (click)="onSaveSensitiveField()"
+                    [disabled]="isSavingSensitive() || sensitiveForm.controls.username.invalid"
+                    title="Guardar usuario"
+                    class="rounded-md bg-emerald-600 p-1.5 text-white hover:bg-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="cancelSensitiveEdit()"
+                    [disabled]="isSavingSensitive()"
+                    title="Cancelar"
+                    class="rounded-md bg-slate-200 p-1.5 text-slate-600 hover:bg-slate-300 transition-colors disabled:opacity-50 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
+                  >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  (click)="unlockSensitiveField('username')"
+                  title="Desbloquear campo sensible"
+                  class="rounded-md p-1.5 text-slate-400 hover:bg-slate-200 hover:text-amber-600 transition-colors dark:hover:bg-slate-700 dark:hover:text-amber-400"
+                >
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </button>
+              }
+            </div>
+            @if (editingSensitiveField() === 'username' && isSensitiveFieldInvalid('username')) {
+              <p class="mt-1 text-xs text-red-600" role="status">{{ sensitiveFieldError('username') }}</p>
+            }
+          </div>
+
+          <!-- Correo -->
+          <div class="rounded-lg bg-slate-50 px-3 py-2.5 dark:bg-slate-800/60">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <span class="block text-[11px] text-slate-400">Correo</span>
+                @if (editingSensitiveField() === 'email') {
+                  <input
+                    id="sensitive-email"
+                    type="email"
+                    [formControl]="sensitiveForm.controls.email"
+                    maxlength="255"
+                    placeholder="empleado@empresa.com"
+                    class="mt-1 block w-full rounded-md border bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                    [class.border-red-400]="isSensitiveFieldInvalid('email')"
+                    [class.border-slate-300]="!isSensitiveFieldInvalid('email')"
+                  />
+                } @else {
+                  <span class="font-medium text-slate-800 dark:text-slate-200 truncate block">
+                    {{ employee().email || '—' }}
+                  </span>
+                }
+              </div>
+              @if (editingSensitiveField() === 'email') {
+                <div class="flex items-center gap-1 flex-shrink-0">
+                  <button
+                    type="button"
+                    (click)="onSaveSensitiveField()"
+                    [disabled]="isSavingSensitive() || sensitiveForm.controls.email.invalid"
+                    title="Guardar correo"
+                    class="rounded-md bg-emerald-600 p-1.5 text-white hover:bg-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="cancelSensitiveEdit()"
+                    [disabled]="isSavingSensitive()"
+                    title="Cancelar"
+                    class="rounded-md bg-slate-200 p-1.5 text-slate-600 hover:bg-slate-300 transition-colors disabled:opacity-50 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
+                  >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  (click)="unlockSensitiveField('email')"
+                  title="Desbloquear campo sensible"
+                  class="rounded-md p-1.5 text-slate-400 hover:bg-slate-200 hover:text-amber-600 transition-colors dark:hover:bg-slate-700 dark:hover:text-amber-400"
+                >
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </button>
+              }
+            </div>
+            @if (editingSensitiveField() === 'email' && isSensitiveFieldInvalid('email')) {
+              <p class="mt-1 text-xs text-red-600" role="status">{{ sensitiveFieldError('email') }}</p>
+            }
+          </div>
+
+          <!-- Teléfono -->
+          <div class="rounded-lg bg-slate-50 px-3 py-2.5 dark:bg-slate-800/60">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <span class="block text-[11px] text-slate-400">Teléfono</span>
+                @if (editingSensitiveField() === 'phone') {
+                  <input
+                    id="sensitive-phone"
+                    type="tel"
+                    [formControl]="sensitiveForm.controls.phone"
+                    maxlength="20"
+                    placeholder="Ej. (+57) 300 123 4567"
+                    class="mt-1 block w-full rounded-md border bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                    [class.border-red-400]="isSensitiveFieldInvalid('phone')"
+                    [class.border-slate-300]="!isSensitiveFieldInvalid('phone')"
+                  />
+                } @else {
+                  <span class="font-medium text-slate-800 dark:text-slate-200 truncate block">
+                    {{ employee().phone || '—' }}
+                  </span>
+                }
+              </div>
+              @if (editingSensitiveField() === 'phone') {
+                <div class="flex items-center gap-1 flex-shrink-0">
+                  <button
+                    type="button"
+                    (click)="onSaveSensitiveField()"
+                    [disabled]="isSavingSensitive() || sensitiveForm.controls.phone.invalid"
+                    title="Guardar teléfono"
+                    class="rounded-md bg-emerald-600 p-1.5 text-white hover:bg-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="cancelSensitiveEdit()"
+                    [disabled]="isSavingSensitive()"
+                    title="Cancelar"
+                    class="rounded-md bg-slate-200 p-1.5 text-slate-600 hover:bg-slate-300 transition-colors disabled:opacity-50 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
+                  >
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  (click)="unlockSensitiveField('phone')"
+                  title="Desbloquear campo sensible"
+                  class="rounded-md p-1.5 text-slate-400 hover:bg-slate-200 hover:text-amber-600 transition-colors dark:hover:bg-slate-700 dark:hover:text-amber-400"
+                >
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </button>
+              }
+            </div>
+            @if (editingSensitiveField() === 'phone' && isSensitiveFieldInvalid('phone')) {
+              <p class="mt-1 text-xs text-red-600" role="status">{{ sensitiveFieldError('phone') }}</p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Acciones -->
+      <div class="pt-4 border-t border-slate-100 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <button
+          type="button"
+          (click)="onDelete()"
+          [disabled]="isDeleting() || isSaving() || isTogglingStatus()"
+          class="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed dark:border-red-900/50 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70"
+        >
+          @if (isDeleting()) {
+            <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span>Eliminando...</span>
+          } @else {
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span>Eliminar</span>
+          }
+        </button>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <button
+            type="button"
+            (click)="onToggleStatus()"
+            [disabled]="isTogglingStatus() || isSaving() || isDeleting()"
+            class="inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            [class.border-amber-200]="employee().isActive"
+            [class.bg-amber-50]="employee().isActive"
+            [class.text-amber-700]="employee().isActive"
+            [class.hover:bg-amber-100]="employee().isActive"
+            [class.dark:border-amber-900/50]="employee().isActive"
+            [class.dark:bg-amber-950/40]="employee().isActive"
+            [class.dark:text-amber-300]="employee().isActive"
+            [class.border-emerald-200]="!employee().isActive"
+            [class.bg-emerald-50]="!employee().isActive"
+            [class.text-emerald-700]="!employee().isActive"
+            [class.hover:bg-emerald-100]="!employee().isActive"
+            [class.dark:border-emerald-900/50]="!employee().isActive"
+            [class.dark:bg-emerald-950/40]="!employee().isActive"
+            [class.dark:text-emerald-300]="!employee().isActive"
+          >
+            @if (isTogglingStatus()) {
+              <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            }
+            <span>{{ employee().isActive ? 'Desactivar' : 'Activar' }}</span>
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="isSaving() || isTogglingStatus() || isDeleting() || isSavingSensitive() || editingSensitiveField() !== null || editForm.invalid"
+            class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            @if (isSaving()) {
+              <svg class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span>Guardando...</span>
+            } @else {
+              <span>Guardar Cambios</span>
+            }
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

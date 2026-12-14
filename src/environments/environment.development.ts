@@ -5,6 +5,8 @@ export const environment = {
   services: {
     esUser: {
       basePath: 'http://localhost:8081/api/v1/es/user',
+      getUserById: '/:id',
+      authenticate: '/authenticate',
     },
     esStore: {
       basePath: 'http://localhost:8082/api/v1/es/store',
@@ -21,6 +23,13 @@ export const environment = {
     },
     esBranch: {
       basePath: 'http://localhost:8083/api/v1/es/branch',
+      getBranchById: '/:id',
+      updateBranch: '/:id',
+      deleteBranch: '/:id',
+      getAllBranches: '',
+      createBranch: '',
+      changeStatus: '/:id/status',
+      restoreBranch: '/:id/restore',
     },
     esPermission: {
       basePath: 'http://localhost:8084/api/v1/es/permission',
@@ -30,6 +39,20 @@ export const environment = {
     },
     esEmployee: {
       basePath: 'http://localhost:8086/api/v1/es/employee',
+      getAllEmployees: '',
+      createEmployee: '',
+      getEmployeeById: '/:id',
+      updateEmployee: '/:id',
+      deleteEmployee: '/:id',
+      restoreEmployee: '/:id/restore',
+      changePassword: '/:id/password',
+      changeUsername: '/:id/username',
+      changeEmail: '/:id/email',
+      changePhone: '/:id/phone',
+      changeStatus: '/:id/status',
+      authenticate: '/authenticate',
+      search: '/search',
+      query: '/query',
     },
     esEmployeeWorkspace: {
       basePath: 'http://localhost:8087/api/v1/es/employee-workspace',

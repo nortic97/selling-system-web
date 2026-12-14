@@ -96,4 +96,50 @@ export class CookieService {
   has(name: string): boolean {
     return this.get(name) !== null;
   }
+
+  /**
+   * Guarda una cookie con el valor codificado en base64.
+   */
+  setBase64(name: string, value: string, options: CookieOptions = {}): void {
+    const encoded = btoa(unescape(encodeURIComponent(value)));
+    this.set(name, encoded, options);
+  }
+
+  /**
+   * Obtiene el valor de una cookie y lo decodifica desde base64.
+   */
+  getBase64(name: string): string | null {
+    const encoded = this.get(name);
+    if (!encoded) {
+      return null;
+    }
+    try {
+      return decodeURIComponent(escape(atob(encoded)));
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Guarda un objeto JSON en una cookie codificado en base64.
+   */
+  setObject(name: string, value: unknown, options: CookieOptions = {}): void {
+    const json = JSON.stringify(value);
+    this.setBase64(name, json, options);
+  }
+
+  /**
+   * Obtiene un objeto JSON desde una cookie decodificando desde base64.
+   */
+  getObject<T>(name: string): T | null {
+    const decoded = this.getBase64(name);
+    if (!decoded) {
+      return null;
+    }
+    try {
+      return JSON.parse(decoded) as T;
+    } catch {
+      return null;
+    }
+  }
 }

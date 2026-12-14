@@ -16,6 +16,7 @@ import {
   RestModelEmailRequestDTO,
   RestModelPaginatedStoreResponseDTO
 } from '../models/company-store.model';
+import { CookieService } from './cookie.service';
 import { LoaderService } from './loader.service';
 import { TokenService } from './token.service';
 
@@ -26,9 +27,17 @@ export class StoreService {
   private readonly http = inject(HttpClient);
   private readonly loaderService = inject(LoaderService);
   private readonly tokenService = inject(TokenService);
+  private readonly cookieService = inject(CookieService);
 
-  private readonly STORAGE_KEY = 'selected_company_store';
+  private readonly COOKIE_KEY = 'selected_company_store';
   private readonly LEGACY_STORAGE_KEY = 'employee_selected_company';
+
+  private readonly COOKIE_OPTIONS = {
+    expires: 30 * 24 * 60 * 60, // 30 días en segundos
+    path: '/',
+    secure: true,
+    sameSite: 'Lax' as const
+  };
 
   // Signal reactivo para la tienda / empresa actualmente seleccionada
   private readonly _currentStore = signal<CompanyStore | StoreSummary | null>(this.getStoredStore());
@@ -41,13 +50,21 @@ export class StoreService {
 
   // Estado del modal de selección de tienda para Owner
   readonly isStoreModalOpen = signal<boolean>(false);
+  readonly openToBranchSelection = signal<boolean>(false);
 
   openStoreModal(): void {
+    this.openToBranchSelection.set(false);
+    this.isStoreModalOpen.set(true);
+  }
+
+  openBranchModal(): void {
+    this.openToBranchSelection.set(true);
     this.isStoreModalOpen.set(true);
   }
 
   closeStoreModal(): void {
     this.isStoreModalOpen.set(false);
+    this.openToBranchSelection.set(false);
   }
 
   /**
@@ -55,7 +72,7 @@ export class StoreService {
    * Headers: Owner-Id (desde sub del token), Consumer-Id, Correlation-Id.
    */
   getStoresByOwner(
-    page: number = 0,
+    page: number = 1,
     size: number = 10,
     sort: string = 'name,asc'
   ): Observable<StorePageResponse> {
@@ -66,7 +83,7 @@ export class StoreService {
    * Listar todas las tiendas del propietario (GET /api/v1/es/store)
    */
   getAllStores(
-    page: number = 0,
+    page: number = 1,
     size: number = 10,
     sort?: string[]
   ): Observable<RestModelPaginatedStoreResponseDTO> {
@@ -269,13 +286,14 @@ export class StoreService {
   }
 
   /**
-   * Asigna la tienda al Signal reactivo y persiste en localStorage.
+   * Asigna la tienda al Signal reactivo y persiste en cookie con base64.
    */
   setCurrentStore(store: CompanyStore | StoreSummary): void {
     this._currentStore.set(store);
     try {
-      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(store));
-      localStorage.setItem(this.LEGACY_STORAGE_KEY, JSON.stringify(store));
+      this.cookieService.setObject(this.COOKIE_KEY, store, this.COOKIE_OPTIONS);
+      // Migrar desde localStorage si existe
+      this.migrateFromLocalStorage();
     } catch {
       // Manejo silencioso en entornos restringidos
     }
@@ -291,7 +309,8 @@ export class StoreService {
   clearStore(): void {
     this._currentStore.set(null);
     try {
-      localStorage.removeItem(this.STORAGE_KEY);
+      this.cookieService.delete(this.COOKIE_KEY, '/');
+      // Limpiar también localStorage por compatibilidad
       localStorage.removeItem(this.LEGACY_STORAGE_KEY);
     } catch {
       // Manejo silencioso
@@ -303,17 +322,38 @@ export class StoreService {
   }
 
   /**
-   * Recupera la tienda persistida desde localStorage si existe.
+   * Recupera la tienda persistida desde cookie si existe.
+   * Si no existe en cookie, intenta migrar desde localStorage.
    */
   getStoredStore(): CompanyStore | StoreSummary | null {
     try {
-      const stored =
-        localStorage.getItem(this.STORAGE_KEY) || localStorage.getItem(this.LEGACY_STORAGE_KEY);
+      const stored = this.cookieService.getObject<CompanyStore | StoreSummary>(this.COOKIE_KEY);
       if (stored) {
-        return JSON.parse(stored) as CompanyStore | StoreSummary;
+        return stored;
       }
+      // Intentar migrar desde localStorage
+      return this.migrateFromLocalStorage();
     } catch {
       return null;
+    }
+  }
+
+  /**
+   * Migra los datos desde localStorage a cookie.
+   */
+  private migrateFromLocalStorage(): CompanyStore | StoreSummary | null {
+    try {
+      const legacyStore = localStorage.getItem(this.LEGACY_STORAGE_KEY);
+      if (legacyStore) {
+        const store = JSON.parse(legacyStore) as CompanyStore | StoreSummary;
+        // Guardar en cookie
+        this.cookieService.setObject(this.COOKIE_KEY, store, this.COOKIE_OPTIONS);
+        // Limpiar localStorage
+        localStorage.removeItem(this.LEGACY_STORAGE_KEY);
+        return store;
+      }
+    } catch {
+      // Manejo silencioso
     }
     return null;
   }

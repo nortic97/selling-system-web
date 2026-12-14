@@ -114,6 +114,7 @@ export class TokenService {
       }
 
       this.cookieService.delete(this.REMEMBER_COOKIE_KEY, '/');
+
       this.setTabSessionMarker();
     }
 

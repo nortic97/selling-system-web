@@ -4,7 +4,9 @@
     class="h-full flex-shrink-0"
     [variant]="variant()"
     [isOpen]="sidebarOpen()"
+    [collapsed]="sidebarCollapsed()"
     (closeSidebar)="closeSidebar()"
+    (toggleCollapse)="toggleSidebarCollapse()"
   />
 
   <!-- Contenedor principal con Navbar y contenido dinámico -->

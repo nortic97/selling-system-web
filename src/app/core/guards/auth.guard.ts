@@ -12,7 +12,9 @@ export const authGuard: CanActivateFn = (_route, state) => {
   const router = inject(Router);
   const messageService = inject(MessageService);
 
-  if (tokenService.hasValidSession()) {
+  const hasSession = tokenService.hasValidSession();
+
+  if (hasSession) {
     return true;
   }
 

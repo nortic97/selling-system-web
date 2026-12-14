@@ -35,53 +35,105 @@
     </div>
   </div>
 
-  <!-- Derecha: Información de Tienda, Perfil de Usuario y Logout -->
+  <!-- Derecha: Información de Tienda, Sucursal, Perfil de Usuario y Logout -->
   <div class="flex items-center gap-3 sm:gap-4">
-    <!-- Indicador de Tienda / Sucursal activa con selector -->
-    @if (currentStore(); as store) {
+    <!-- Selector de Tienda (solo owner: el empleado ya eligió tienda por NIT al ingresar) -->
+    @if (variant() === 'owner') {
+      @if (currentStore(); as store) {
       <button
         type="button"
         (click)="onChangeStore()"
-        title="Cambiar sucursal activa"
+        title="Cambiar tienda"
         class="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 transition-colors hover:border-brand-400 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-700 md:flex cursor-pointer"
       >
         <svg class="h-4 w-4 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
         </svg>
-        <span class="font-medium truncate max-w-[140px]">{{ store.name }}</span>
-        <span class="text-slate-400">|</span>
-        <span class="font-mono text-[11px] text-slate-500">{{ storeTaxIdentifier() }}</span>
+        <span class="font-medium truncate max-w-[120px]">{{ store.name }}</span>
         <svg class="h-3 w-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
         </svg>
       </button>
-    } @else if (variant() === 'owner') {
-      <button
-        type="button"
-        (click)="onChangeStore()"
-        class="hidden items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-300 md:flex cursor-pointer animate-pulse"
-      >
-        <svg class="h-4 w-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
-        <span>Elegir Tienda</span>
-      </button>
+      } @else {
+        <button
+          type="button"
+          (click)="onChangeStore()"
+          class="hidden items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-300 md:flex cursor-pointer animate-pulse"
+        >
+          <svg class="h-4 w-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <span>Tienda</span>
+        </button>
+      }
+    }
+
+    <!-- Selector de Sucursal (solo visible cuando hay tienda seleccionada) -->
+    @if (currentStore()) {
+      @if (currentBranch(); as branch) {
+        <button
+          type="button"
+          (click)="onChangeBranch()"
+          title="Cambiar sucursal"
+          class="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 transition-colors hover:border-brand-400 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-700 md:flex cursor-pointer"
+        >
+          <svg class="h-4 w-4 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="font-medium truncate max-w-[120px]">{{ branch.name }}</span>
+          <svg class="h-3 w-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      } @else if (variant() === 'owner') {
+        <button
+          type="button"
+          (click)="onChangeBranch()"
+          class="hidden items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-300 md:flex cursor-pointer animate-pulse"
+        >
+          <svg class="h-4 w-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Sucursal</span>
+        </button>
+      }
     }
 
     <!-- Usuario autenticado -->
-    <div class="flex items-center gap-2.5">
-      <div class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white shadow-sm ring-2 ring-brand-100 dark:ring-brand-950">
-        {{ userDisplayName().charAt(0).toUpperCase() }}
+    @if (isUserLoading()) {
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700">
+          <svg class="h-5 w-5 animate-spin text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+        </div>
+        <div class="hidden text-left sm:block">
+          <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 leading-tight">
+            Cargando...
+          </p>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 leading-tight">
+            {{ userRoleLabel() }}
+          </p>
+        </div>
       </div>
-      <div class="hidden text-left sm:block">
-        <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-tight">
-          {{ userDisplayName() }}
-        </p>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-          {{ userRoleLabel() }}
-        </p>
+    } @else {
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white shadow-sm ring-2 ring-brand-100 dark:ring-brand-950">
+          {{ userDisplayName().charAt(0).toUpperCase() }}
+        </div>
+        <div class="hidden text-left sm:block">
+          <p class="text-xs font-semibold text-slate-800 dark:text-slate-100 leading-tight">
+            {{ userDisplayName() | titlecase  }}
+          </p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+            {{ userRoleLabel() }}
+          </p>
+        </div>
       </div>
-    </div>
+    }
 
     <!-- Separador -->
     <div class="h-6 w-px bg-slate-200 dark:bg-slate-800"></div>

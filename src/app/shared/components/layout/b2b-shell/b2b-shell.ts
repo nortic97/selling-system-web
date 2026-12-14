@@ -14,9 +14,14 @@ export class B2bShell {
   readonly pageSubtitle = input<string>('');
 
   readonly sidebarOpen = signal(false);
+  readonly sidebarCollapsed = signal(false);
 
   toggleSidebar(): void {
     this.sidebarOpen.update((v) => !v);
+  }
+
+  toggleSidebarCollapse(): void {
+    this.sidebarCollapsed.update((v) => !v);
   }
 
   closeSidebar(): void {

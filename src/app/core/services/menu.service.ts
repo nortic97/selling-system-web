@@ -1,7 +1,32 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { CookieService } from './cookie.service';
 import { TokenService } from './token.service';
 import { MenuGroup } from '../models/menu-item.model';
+
+/**
+ * Menú base provisional del propietario. Se usa como fallback mientras el
+ * menú real se carga desde la API; en cuanto exista menú persistido/cargado
+ * este valor deja de aplicarse.
+ */
+const DEFAULT_OWNER_MENU: MenuGroup[] = [
+  {
+    groupName: 'Equipo',
+    items: [
+      {
+        id: 'owner-employees',
+        label: 'Empleados',
+        icon: 'users',
+        route: '/owner/employees'
+      },
+      {
+        id: 'owner-create-employee',
+        label: 'Crear Empleado',
+        icon: 'users',
+        route: '/owner/create-employee'
+      }
+    ]
+  }
+];
 
 @Injectable({
   providedIn: 'root'
@@ -12,9 +37,11 @@ export class MenuService {
 
   private readonly MENU_COOKIE_KEY = 'ss_app_menu';
 
-  // Menú reactivo para la interfaz (sin datos de prueba; se carga dinámicamente)
+  // Menú reactivo para la interfaz (se carga dinámicamente; fallback manual mientras no llegue la API)
   private readonly _ownerMenu = signal<MenuGroup[]>([]);
-  readonly ownerMenu = this._ownerMenu.asReadonly();
+  readonly ownerMenu = computed<MenuGroup[]>(() =>
+    this._ownerMenu().length > 0 ? this._ownerMenu() : DEFAULT_OWNER_MENU
+  );
 
   private readonly _employeeMenu = signal<MenuGroup[]>([]);
   readonly employeeMenu = this._employeeMenu.asReadonly();

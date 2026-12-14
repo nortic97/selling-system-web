@@ -3,6 +3,8 @@ export interface AuthTokenPayload {
   sub: string;
   type: string;
   permissions?: string[];
+  firstName?: string;
+  lastName?: string;
   iat: number;
   exp: number;
 }
